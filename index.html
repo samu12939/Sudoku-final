@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sudoku 9x9</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="easy">
+  <h1 data-translate="title">🧩 Sudoku 9×9</h1>
+  <div class="subtitle" data-translate="subtitle">Created by Your Name</div>
+  <div id="timer">⏱ 00:00</div>
+
+  <div class="controls">
+    <label for="difficulty" data-translate="difficulty" style="color:#154360;font-weight:bold;">Difficulty: </label>
+    <select id="difficulty">
+      <option value="35" data-translate="easy">Easy</option>
+      <option value="45" data-translate="medium">Medium</option>
+      <option value="55" data-translate="hard">Hard</option>
+      <option value="60" data-translate="expert">Expert</option>
+    </select>
+    <button onclick="newPuzzle()" data-translate="newPuzzle">🎲 New Puzzle</button>
+    <button onclick="checkPuzzle()" data-translate="check">✅ Check</button>
+    <button id="revealOneBtn" onclick="revealOne()" data-translate="revealOne">💡 Reveal One</button>
+    <button id="solveBtn" onclick="solvePuzzle()" data-translate="solve">🎯 Solve</button>
+    <button onclick="clearBoard()" data-translate="clear">🗑️ Clear All</button>
+    <button id="toggleEditMode" onclick="toggleEditMode()" class="edit-mode" data-translate="editMode">✏️ Edit Mode</button>
+    <button id="pencilBtn" onclick="togglePencilMode()" class="pencil-btn" data-translate="pencil">✏️ Pencil</button>
+    <button id="darkModeBtn" onclick="toggleDarkMode()">🌙</button>
+    <select id="language" onchange="changeLanguage(this.value)">
+      <option value="en">English</option>
+      <option value="es">Español</option>
+      <option value="zh">中文</option>
+      <option value="ca">Català</option>
+      <option value="fr">Français</option>
+    </select>
+  </div>
+
+  <div class="game-container">
+    <table id="sudoku"></table>
+
+    <div class="suggestions-panel" id="suggestionsPanel">
+      <div class="suggestions-title">
+        <span>🎯</span>
+        <span data-translate="suggestions">Suggestions</span>
+      </div>
+      <div class="cell-info" id="cellInfo" data-translate="selectCell">
+        Select a cell to see available options
+      </div>
+      <div id="suggestionsContent">
+        <div class="no-suggestions" data-translate="clickEmptyCell">
+          Click on an empty cell
+        </div>
+      </div>
+      <div class="history-controls">
+        <button class="history-btn" onclick="undo()" id="undoBtn" disabled data-translate="undo">↩️ Undo</button>
+        <button class="history-btn" onclick="redo()" id="redoBtn" disabled data-translate="redo">↪️ Redo</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="customModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      <h2 id="modalTitle"></h2>
+      <p id="modalMessage"></p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

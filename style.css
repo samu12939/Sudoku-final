@@ -1,0 +1,413 @@
+body {
+      font-family: "Poppins", sans-serif;
+      color: #2c3e50;
+      text-align: center;
+      margin: 20px;
+      transition: background 0.5s;
+    }
+
+    h1 {
+      color: #154360;
+      margin-bottom: 5px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .subtitle {
+      color: #7f8c8d;
+      font-size: 16px;
+      margin-bottom: 15px;
+      font-style: italic;
+    }
+
+    #timer {
+      font-size: 22px;
+      margin-bottom: 15px;
+      font-weight: bold;
+      color: #1b4f72;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      gap: 8px;
+    }
+
+    button, select {
+      border: none;
+      color: white;
+      padding: 12px 18px;
+      margin: 5px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 16px;
+      text-shadow: 1px 1px 2px #000;
+      transition: 0.2s ease;
+    }
+
+    button {
+      background: #2874a6;
+    }
+
+    button:hover, select:hover {
+      transform: scale(1.05);
+      opacity: 0.9;
+    }
+
+    select {
+      background: #1f618d;
+    }
+
+    /* Colores pastel según dificultad */
+    body.easy { background: #e8f5e9; }    /* Verde pastel */
+    body.medium { background: #fff9c4; }  /* Amarillo pastel */
+    body.hard { background: #ffecb3; }    /* Naranja pastel */
+    body.expert { background: #ffcdd2; }  /* Rosa pastel */
+    body.edit { background: #e3f2fd; }    /* Azul pastel para modo edición */
+
+    .game-container {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 30px;
+      flex-wrap: wrap;
+    }
+
+    table {
+      border-collapse: collapse;
+      background: #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    td {
+      border: 1px solid #7f8c8d;
+      width: 55px;
+      height: 55px;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 26px;
+      cursor: pointer;
+      color: #2c3e50;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    td:focus {
+      outline: 3px solid #3498db;
+      background-color: #ebf5fc;
+      z-index: 10;
+    }
+
+    /* Color gris oscuro para celda seleccionada */
+    td.selected {
+      background-color: #d6eaf8 !important;
+      box-shadow: inset 0 0 8px rgba(52, 152, 219, 0.6);
+    }
+
+    /* Bordes gruesos para bloques */
+    td:nth-child(3n) {
+      border-right: 3px solid #34495e;
+    }
+    tr:nth-child(3n) td {
+      border-bottom: 3px solid #34495e;
+    }
+
+    /* Colores al comprobar */
+    .correct {
+      background-color: #c8e6c9 !important;
+      color: #2c3e50 !important;
+      font-weight: bold;
+    }
+
+    .incorrect {
+      background-color: #ffcdd2 !important;
+      color: #2c3e50 !important;
+      font-weight: bold;
+    }
+
+    .fixed {
+      background: #f5f5f5 !important;
+      font-weight: bold;
+      cursor: default;
+      color: #2c3e50;
+    }
+
+    /* Panel de sugerencias */
+    .suggestions-panel {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      min-width: 200px;
+      max-width: 250px;
+    }
+
+    .suggestions-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #2c3e50;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cell-info {
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 5px;
+      margin-bottom: 15px;
+      font-size: 14px;
+      color: #7f8c8d;
+    }
+
+    .possible-numbers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .number-option {
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 10px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .number-option:hover {
+      background: #2980b9;
+      transform: scale(1.05);
+    }
+
+    .number-option:disabled {
+      background: #bdc3c7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .no-suggestions {
+      color: #e74c3c;
+      font-style: italic;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .hint-mode {
+      background: #f39c12 !important;
+    }
+
+    /* Nuevos estilos para botones deshacer/rehacer */
+    .history-controls {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 10px;
+    }
+
+    .history-btn {
+      background: #7d3c98 !important;
+      padding: 8px 12px !important;
+    }
+
+    .history-btn:disabled {
+      background: #bdc3c7 !important;
+      cursor: not-allowed;
+    }
+
+    .edit-mode {
+      background: #16a085 !important;
+    }
+
+    .pencil-btn {
+      background: #f39c12 !important;
+    }
+
+    .pencil-mode-active {
+      background: #e67e22 !important;
+      color: white !important;
+    }
+
+    .cell .notes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      font-size: 11px;
+      color: #7f8c8d;
+      pointer-events: none;
+    }
+
+    .cell .note {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .cell .number {
+      font-size: 26px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    body.notes-mode-active .cell:not(.fixed) {
+      background-color: #fffde7;
+    }
+
+    .highlighted {
+      background-color: #aed6f1 !important;
+    }
+
+    /* Dark Mode */
+    body.dark-mode {
+      background-color: #2c3e50;
+      color: #ecf0f1;
+    }
+
+    .dark-mode h1 {
+      color: #ecf0f1;
+    }
+
+    .dark-mode .subtitle {
+      color: #bdc3c7;
+    }
+
+    .dark-mode #timer {
+      color: #ecf0f1;
+    }
+
+    .dark-mode button, .dark-mode select {
+      background-color: #34495e;
+      color: #ecf0f1;
+    }
+
+    .dark-mode table {
+      background-color: #34495e;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    }
+
+    .dark-mode td {
+      border-color: #7f8c8d;
+      color: #ecf0f1;
+    }
+
+    .dark-mode .fixed {
+      background: #566573 !important;
+      color: #ecf0f1;
+    }
+
+    .dark-mode .selected {
+      background-color: #5d6d7e !important;
+    }
+
+    .dark-mode .highlighted {
+      background-color: #85929e !important;
+    }
+
+    .dark-mode .suggestions-panel {
+      background-color: #34495e;
+      color: #ecf0f1;
+    }
+
+    .dark-mode .suggestions-title {
+      color: #ecf0f1;
+    }
+
+    .dark-mode .cell-info {
+      background-color: #566573;
+      color: #bdc3c7;
+    }
+
+    .dark-mode .number-option {
+      background-color: #5dade2;
+    }
+
+    .dark-mode .number-option:hover {
+      background-color: #85c1e9;
+    }
+
+    .dark-mode .correct {
+      background-color: #27ae60 !important;
+      color: white !important;
+    }
+
+    .dark-mode .incorrect {
+      background-color: #c0392b !important;
+      color: white !important;
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+    }
+
+    .modal-content {
+      background-color: #fefefe;
+      margin: 15% auto;
+      padding: 20px;
+      border: 1px solid #888;
+      width: 80%;
+      max-width: 400px;
+      border-radius: 10px;
+      text-align: center;
+      position: relative;
+    }
+
+    .dark-mode .modal-content {
+      background-color: #34495e;
+      color: #ecf0f1;
+    }
+
+    .close-btn {
+      color: #aaa;
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .close-btn:hover,
+    .close-btn:focus {
+      color: black;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .dark-mode .close-btn {
+      color: #ecf0f1;
+    }
+
+    @media (max-width: 768px) {
+      .game-container {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .suggestions-panel {
+        max-width: 90%;
+      }
+    }
