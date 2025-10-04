@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sudoku 9x9</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      color: #2c3e50;
+      text-align: center;
+      margin: 20px;
+      transition: background 0.5s;
+    }
+
+    h1 {
+      color: #154360;
+      margin-bottom: 5px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .subtitle {
+      color: #7f8c8d;
+      font-size: 16px;
+      margin-bottom: 15px;
+      font-style: italic;
+    }
+
+    #timer {
+      font-size: 22px;
+      margin-bottom: 15px;
+      font-weight: bold;
+      color: #1b4f72;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      gap: 8px;
+    }
+
+    button, select {
+      border: none;
+      color: white;
+      padding: 12px 18px;
+      margin: 5px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 16px;
+      text-shadow: 1px 1px 2px #000;
+      transition: 0.2s ease;
+    }
+
+    button {
+      background: #2874a6;
+    }
+
+    button:hover, select:hover {
+      transform: scale(1.05);
+      opacity: 0.9;
+    }
+
+    select {
+      background: #1f618d;
+    }
+
+    /* Colores pastel según dificultad */
+    body.easy { background: #e8f5e9; }    /* Verde pastel */
+    body.medium { background: #fff9c4; }  /* Amarillo pastel */
+    body.hard { background: #ffecb3; }    /* Naranja pastel */
+    body.expert { background: #ffcdd2; }  /* Rosa pastel */
+    body.edit { background: #e3f2fd; }    /* Azul pastel para modo edición */
+
+    .game-container {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 30px;
+      flex-wrap: wrap;
+    }
+
+    table {
+      border-collapse: collapse;
+      background: #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    td {
+      border: 1px solid #7f8c8d;
+      width: 55px;
+      height: 55px;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 26px;
+      cursor: pointer;
+      color: #2c3e50;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    td:focus {
+      outline: 3px solid #3498db;
+      background-color: #ebf5fc;
+      z-index: 10;
+    }
+
+    /* Color gris oscuro para celda seleccionada */
+    td.selected {
+      background-color: #d6eaf8 !important;
+      box-shadow: inset 0 0 8px rgba(52, 152, 219, 0.6);
+    }
+
+    /* Bordes gruesos para bloques */
+    td:nth-child(3n) {
+      border-right: 3px solid #34495e;
+    }
+    tr:nth-child(3n) td {
+      border-bottom: 3px solid #34495e;
+    }
+
+    /* Colores al comprobar */
+    .correct {
+      background-color: #c8e6c9 !important;
+      color: #2c3e50 !important;
+      font-weight: bold;
+    }
+
+    .incorrect {
+      background-color: #ffcdd2 !important;
+      color: #2c3e50 !important;
+      font-weight: bold;
+    }
+
+    .fixed {
+      background: #f5f5f5 !important;
+      font-weight: bold;
+      cursor: default;
+      color: #2c3e50;
+    }
+
+    /* Panel de sugerencias */
+    .suggestions-panel {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      min-width: 200px;
+      max-width: 250px;
+    }
+
+    .suggestions-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #2c3e50;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cell-info {
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 5px;
+      margin-bottom: 15px;
+      font-size: 14px;
+      color: #7f8c8d;
+    }
+
+    .possible-numbers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .number-option {
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 10px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .number-option:hover {
+      background: #2980b9;
+      transform: scale(1.05);
+    }
+
+    .number-option:disabled {
+      background: #bdc3c7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .no-suggestions {
+      color: #e74c3c;
+      font-style: italic;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .hint-mode {
+      background: #f39c12 !important;
+    }
+
+    /* Nuevos estilos para botones deshacer/rehacer */
+    .history-controls {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 10px;
+    }
+
+    .history-btn {
+      background: #7d3c98 !important;
+      padding: 8px 12px !important;
+    }
+
+    .history-btn:disabled {
+      background: #bdc3c7 !important;
+      cursor: not-allowed;
+    }
+
+    .edit-mode {
+      background: #16a085 !important;
+    }
+
+    @media (max-width: 768px) {
+      .game-container {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .suggestions-panel {
+        max-width: 90%;
+      }
+    }
+  </style>
+</head>
+<body class="easy">
+  <h1 data-translate="title">🧩 Sudoku 9×9</h1>
+  <div class="subtitle" data-translate="subtitle">Created by Your Name</div>
+  <div id="timer">⏱ 00:00</div>
+  
+  <div class="controls">
+    <label for="difficulty" data-translate="difficulty" style="color:#154360;font-weight:bold;">Difficulty: </label>
+    <select id="difficulty">
+      <option value="35" data-translate="easy">Easy</option>
+      <option value="45" data-translate="medium">Medium</option>
+      <option value="55" data-translate="hard">Hard</option>
+      <option value="60" data-translate="expert">Expert</option>
+    </select>
+    <button onclick="newPuzzle()" data-translate="newPuzzle">🎲 New Puzzle</button>
+    <button onclick="checkPuzzle()" data-translate="check">✅ Check</button>
+    <button id="revealOneBtn" onclick="revealOne()" data-translate="revealOne">💡 Reveal One</button>
+    <button id="solveBtn" onclick="solvePuzzle()" data-translate="solve">🎯 Solve</button>
+    <button onclick="clearBoard()" data-translate="clear">🗑️ Clear All</button>
+    <button id="toggleEditMode" onclick="toggleEditMode()" class="edit-mode" data-translate="editMode">✏️ Edit Mode</button>
+    <select id="language" onchange="changeLanguage(this.value)">
+      <option value="en">English</option>
+      <option value="es">Español</option>
+      <option value="zh">中文</option>
+      <option value="ca">Català</option>
+      <option value="fr">Français</option>
+    </select>
+  </div>
+
+  <div class="game-container">
+    <table id="sudoku"></table>
+    
+    <div class="suggestions-panel" id="suggestionsPanel">
+      <div class="suggestions-title">
+        <span>🎯</span>
+        <span data-translate="suggestions">Suggestions</span>
+      </div>
+      <div class="cell-info" id="cellInfo" data-translate="selectCell">
+        Select a cell to see available options
+      </div>
+      <div id="suggestionsContent">
+        <div class="no-suggestions" data-translate="clickEmptyCell">
+          Click on an empty cell
+        </div>
+      </div>
+      <div class="history-controls">
+        <button class="history-btn" onclick="undo()" id="undoBtn" disabled data-translate="undo">↩️ Undo</button>
+        <button class="history-btn" onclick="redo()" id="redoBtn" disabled data-translate="redo">↪️ Redo</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const size = 9;
+    let puzzle = [];
+    let solution = [];
+    let timerInterval;
+    let seconds = 0;
+    let selectedCell = null;
+    let isEditMode = false;
+    let historyStack = [];
+    let historyPointer = -1;
+    let currentLanguage = 'en';
+
+    // Sistema de traducción
+    const translations = {
+      en: {
+        title: "🧩 Sudoku 9×9",
+        subtitle: "Created by Your Name",
+        difficulty: "Difficulty: ",
+        easy: "Easy",
+        medium: "Medium",
+        hard: "Hard",
+        expert: "Expert",
+        newPuzzle: "🎲 New Puzzle",
+        check: "✅ Check",
+        revealOne: "💡 Reveal One",
+        solve: "🎯 Solve",
+        clear: "🗑️ Clear All",
+        editMode: "✏️ Edit Mode",
+        editModeActive: "✓ Edit Mode Active",
+        selectCell: "Select a cell to see available options",
+        suggestions: "Suggestions",
+        clickEmptyCell: "Click on an empty cell",
+        undo: "↩️ Undo",
+        redo: "↪️ Redo",
+        fixedCell: "Fixed cell - cannot be modified",
+        noValidNumbers: "No valid numbers available",
+        optionsAvailable: "option(s) available",
+        cellInfo: "Cell: Row, Column",
+        completeMessage: "🎉 Congratulations! Sudoku completed in",
+        noPuzzle: "No puzzle loaded. Generate a new one or create one in edit mode.",
+        customErrors: "❌ Your custom sudoku has errors. Check the red cells.",
+        customValid: "✅ Your custom sudoku is valid and complete!"
+      },
+      es: {
+        title: "🧩 Sudoku 9×9",
+        subtitle: "Creado por Tu Nombre",
+        difficulty: "Dificultad: ",
+        easy: "Fácil",
+        medium: "Medio",
+        hard: "Difícil",
+        expert: "Experto",
+        newPuzzle: "🎲 Nuevo Puzzle",
+        check: "✅ Comprobar",
+        revealOne: "💡 Revelar una",
+        solve: "🎯 Resolver",
+        clear: "🗑️ Borrar todo",
+        editMode: "✏️ Modo Edición",
+        editModeActive: "✓ Modo Edición Activado",
+        selectCell: "Selecciona una casilla para ver las opciones disponibles",
+        suggestions: "Sugerencias",
+        clickEmptyCell: "Haz clic en una casilla vacía",
+        undo: "↩️ Deshacer",
+        redo: "↪️ Rehacer",
+        fixedCell: "Casilla fija - no se puede modificar",
+        noValidNumbers: "No hay números válidos disponibles",
+        optionsAvailable: "opción(es) disponible(s)",
+        cellInfo: "Casilla: Fila, Columna",
+        completeMessage: "🎉 ¡Felicidades! Sudoku completado en",
+        noPuzzle: "No hay un puzzle cargado. Genera uno nuevo o crea uno en modo edición.",
+        customErrors: "❌ Tu sudoku personalizado tiene errores. Revisa las casillas en rojo.",
+        customValid: "✅ ¡Tu sudoku personalizado es válido y está completo!"
+      },
+      zh: {
+        title: "🧩 数独 9×9",
+        subtitle: "由你的名字创建",
+        difficulty: "难度: ",
+        easy: "简单",
+        medium: "中等",
+        hard: "困难",
+        expert: "专家",
+        newPuzzle: "🎲 新游戏",
+        check: "✅ 检查",
+        revealOne: "💡 揭示一个",
+        solve: "🎯 解决",
+        clear: "🗑️ 全部清除",
+        editMode: "✏️ 编辑模式",
+        editModeActive: "✓ 编辑模式已激活",
+        selectCell: "选择一个单元格查看可用选项",
+        suggestions: "建议",
+        clickEmptyCell: "点击一个空单元格",
+        undo: "↩️ 撤销",
+        redo: "↪️ 重做",
+        fixedCell: "固定单元格 - 无法修改",
+        noValidNumbers: "没有有效的数字可用",
+        optionsAvailable: "个可用选项",
+        cellInfo: "单元格: 行, 列",
+        completeMessage: "🎉 恭喜！数独完成用时",
+        noPuzzle: "没有加载谜题。生成一个新谜题或在编辑模式下创建一个。",
+        customErrors: "❌ 你的自定义数独有错误。请检查红色单元格。",
+        customValid: "✅ 你的自定义数独是有效且完整的！"
+      },
+      ca: {
+        title: "🧩 Sudoku 9×9",
+        subtitle: "Creat per El Teu Nom",
+        difficulty: "Dificultat: ",
+        easy: "Fàcil",
+        medium: "Mitjà",
+        hard: "Difícil",
+        expert: "Expert",
+        newPuzzle: "🎲 Nou Puzzle",
+        check: "✅ Comprovar",
+        revealOne: "💡 Revelar una",
+        solve: "🎯 Resoldre",
+        clear: "🗑️ Esborrar tot",
+        editMode: "✏️ Mode Edició",
+        editModeActive: "✓ Mode Edició Activat",
+        selectCell: "Selecciona una casella per veure les opcions disponibles",
+        suggestions: "Suggeriments",
+        clickEmptyCell: "Fes clic en una casella buida",
+        undo: "↩️ Desfer",
+        redo: "↪️ Refer",
+        fixedCell: "Casella fixa - no es pot modificar",
+        noValidNumbers: "No hi ha números vàlids disponibles",
+        optionsAvailable: "opció(ons) disponible(s)",
+        cellInfo: "Casella: Fila, Columna",
+        completeMessage: "🎉 Enhorabona! Sudoku completat en",
+        noPuzzle: "No hi ha cap puzzle carregat. Genera'n un de nou o crea'n un en mode edició.",
+        customErrors: "❌ El teu sudoku personalitzat té errors. Revisa les caselles en vermell.",
+        customValid: "✅ El teu sudoku personalitzat és vàlid i complet!"
+      },
+      fr: {
+        title: "🧩 Sudoku 9×9",
+        subtitle: "Créé par Votre Nom",
+        difficulty: "Difficulté: ",
+        easy: "Facile",
+        medium: "Moyen",
+        hard: "Difficile",
+        expert: "Expert",
+        newPuzzle: "🎲 Nouveau Puzzle",
+        check: "✅ Vérifier",
+        revealOne: "💡 Révéler une",
+        solve: "🎯 Résoudre",
+        clear: "🗑️ Tout effacer",
+        editMode: "✏️ Mode Édition",
+        editModeActive: "✓ Mode Édition Activé",
+        selectCell: "Sélectionnez une cellule pour voir les options disponibles",
+        suggestions: "Suggestions",
+        clickEmptyCell: "Cliquez sur une cellule vide",
+        undo: "↩️ Annuler",
+        redo: "↪️ Rétablir",
+        fixedCell: "Cellule fixe - ne peut pas être modifiée",
+        noValidNumbers: "Aucun nombre valide disponible",
+        optionsAvailable: "option(s) disponible(s)",
+        cellInfo: "Cellule: Ligne, Colonne",
+        completeMessage: "🎉 Félicitations! Sudoku complété en",
+        noPuzzle: "Aucun puzzle chargé. Générer un nouveau ou en créer un en mode édition.",
+        customErrors: "❌ Votre sudoku personnalisé comporte des erreurs. Vérifiez les cellules rouges.",
+        customValid: "✅ Votre sudoku personnalisé est valide et complet!"
+      }
+    };
+
+    function changeLanguage(lang) {
+      currentLanguage = lang;
+      document.querySelectorAll('[data-translate]').forEach(element => {
+        const key = element.getAttribute('data-translate');
+        if (translations[lang][key]) {
+          if (element.tagName === 'OPTION') {
+            element.textContent = translations[lang][key];
+          } else {
+            element.textContent = translations[lang][key];
+          }
+        }
+      });
+      
+      // Actualizar también las opciones del selector de dificultad
+      document.getElementById('difficulty').querySelectorAll('option').forEach((option, index) => {
+        const difficultyKeys = ['easy', 'medium', 'hard', 'expert'];
+        if (translations[lang][difficultyKeys[index]]) {
+          option.textContent = translations[lang][difficultyKeys[index]];
+        }
+      });
+      
+      // Actualizar sugerencias si hay una celda seleccionada
+      updateSuggestions();
+    }
+
+    // === CRONÓMETRO ===
+    function startTimer() {
+      clearInterval(timerInterval);
+      seconds = 0;
+      updateTimer();
+      timerInterval = setInterval(() => {
+        seconds++;
+        updateTimer();
+      }, 1000);
+    }
+
+    function updateTimer() {
+      let mins = String(Math.floor(seconds / 60)).padStart(2, "0");
+      let secs = String(seconds % 60).padStart(2, "0");
+      document.getElementById("timer").textContent = `⏱ ${mins}:${secs}`;
+    }
+
+    // === TABLERO ===
+    function createBoard() {
+      const table = document.getElementById("sudoku");
+      table.innerHTML = "";
+      for (let r = 0; r < size; r++) {
+        const row = document.createElement("tr");
+        for (let c = 0; c < size; c++) {
+          const cell = document.createElement("td");
+          cell.classList.add("cell");
+          cell.dataset.row = r;
+          cell.dataset.col = c;
+          cell.contentEditable = true;
+
+          // Eventos para selección y sugerencias
+          cell.addEventListener("click", () => selectCell(cell));
+          cell.addEventListener("focus", () => selectCell(cell));
+
+          // Restricción: un solo dígito (1–9)
+          cell.addEventListener("input", e => {
+            let val = e.target.textContent.replace(/[^1-9]/g, "");
+            e.target.textContent = val.slice(0, 1);
+            
+            // Guardar en el historial
+            if (val !== "") {
+              saveToHistory();
+            }
+            
+            updateSuggestions();
+          });
+
+          // Navegación con teclado (flechas y WASD)
+          cell.addEventListener("keydown", e => {
+            const key = e.key.toLowerCase();
+            if (["arrowup","arrowdown","arrowleft","arrowright","w","a","s","d"].includes(key)) {
+              e.preventDefault();
+              moveSelection(cell, key);
+            }
+          });
+
+          row.appendChild(cell);
+        }
+        table.appendChild(row);
+      }
+    }
+
+    function selectCell(cell) {
+      // Remover selección previa
+      document.querySelectorAll('.cell').forEach(c => c.classList.remove('selected'));
+      
+      // Seleccionar nueva celda
+      selectedCell = cell;
+      cell.classList.add('selected');
+      
+      // Actualizar sugerencias
+      updateSuggestions();
+    }
+
+    function moveSelection(cell, key) {
+      let r = parseInt(cell.dataset.row);
+      let c = parseInt(cell.dataset.col);
+      
+      // Mapeo de teclas a movimientos
+      switch(key) {
+        case "arrowup":
+        case "w":
+          r = r > 0 ? r - 1 : size - 1;
+          break;
+        case "arrowdown":
+        case "s":
+          r = r < size - 1 ? r + 1 : 0;
+          break;
+        case "arrowleft":
+        case "a":
+          c = c > 0 ? c - 1 : size - 1;
+          break;
+        case "arrowright":
+        case "d":
+          c = c < size - 1 ? c + 1 : 0;
+          break;
+      }
+      
+      // Encontrar la siguiente celda editable
+      let next;
+      let attempts = 0;
+      const maxAttempts = size * size; // Prevenir bucle infinito
+      
+      do {
+        next = document.querySelector(`.cell[data-row="${r}"][data-col="${c}"]`);
+        
+        // Si encontramos una celda editable, salir del bucle
+        if (next && (!next.classList.contains("fixed") || isEditMode)) {
+          break;
+        }
+        
+        // Si no es editable, continuar moviéndonos en la misma dirección
+        switch(key) {
+          case "arrowup":
+          case "w":
+            r = r > 0 ? r - 1 : size - 1;
+            break;
+          case "arrowdown":
+          case "s":
+            r = r < size - 1 ? r + 1 : 0;
+            break;
+          case "arrowleft":
+          case "a":
+            c = c > 0 ? c - 1 : size - 1;
+            break;
+          case "arrowright":
+          case "d":
+            c = c < size - 1 ? c + 1 : 0;
+            break;
+        }
+        
+        attempts++;
+      } while (attempts < maxAttempts);
+      
+      if (next && (!next.classList.contains("fixed") || isEditMode)) {
+        next.focus();
+        selectCell(next);
+      }
+    }
+
+    // === SISTEMA DE SUGERENCIAS ===
+    function getPossibleNumbers(row, col) {
+      const possible = [];
+      
+      for (let num = 1; num <= 9; num++) {
+        if (isValidMove(row, col, num)) {
+          possible.push(num);
+        }
+      }
+      
+      return possible;
+    }
+
+    function isValidMove(row, col, num) {
+      // Verificar fila
+      for (let c = 0; c < size; c++) {
+        const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${c}"]`);
+        if (cell && cell.textContent == num && c != col) return false;
+      }
+      
+      // Verificar columna
+      for (let r = 0; r < size; r++) {
+        const cell = document.querySelector(`.cell[data-row="${r}"][data-col="${col}"]`);
+        if (cell && cell.textContent == num && r != row) return false;
+      }
+      
+      // Verificar bloque 3x3
+      const blockRow = Math.floor(row / 3) * 3;
+      const blockCol = Math.floor(col / 3) * 3;
+      for (let r = blockRow; r < blockRow + 3; r++) {
+        for (let c = blockCol; c < blockCol + 3; c++) {
+          const cell = document.querySelector(`.cell[data-row="${r}"][data-col="${c}"]`);
+          if (cell && cell.textContent == num && (r != row || c != col)) return false;
+        }
+      }
+      
+      return true;
+    }
+
+    function updateSuggestions() {
+      const cellInfo = document.getElementById('cellInfo');
+      const suggestionsContent = document.getElementById('suggestionsContent');
+      
+      if (!selectedCell || (selectedCell.classList.contains('fixed') && !isEditMode)) {
+        cellInfo.textContent = selectedCell && selectedCell.classList.contains('fixed') && !isEditMode
+          ? translations[currentLanguage].fixedCell
+          : translations[currentLanguage].selectCell;
+        suggestionsContent.innerHTML = `<div class="no-suggestions">${translations[currentLanguage].clickEmptyCell}</div>`;
+        return;
+      }
+
+      const row = parseInt(selectedCell.dataset.row);
+      const col = parseInt(selectedCell.dataset.col);
+      
+      cellInfo.textContent = `${translations[currentLanguage].cellInfo} ${row + 1}, ${col + 1}`;
+      
+      const possibleNumbers = getPossibleNumbers(row, col);
+      
+      if (possibleNumbers.length === 0) {
+        suggestionsContent.innerHTML = `<div class="no-suggestions">${translations[currentLanguage].noValidNumbers}</div>`;
+        return;
+      }
+      
+      const numbersHTML = possibleNumbers.map(num => 
+        `<button class="number-option" onclick="insertNumber(${num})">${num}</button>`
+      ).join('');
+      
+      suggestionsContent.innerHTML = `
+        <div style="margin-bottom: 10px; font-size: 14px; color: #7f8c8d;">
+          ${possibleNumbers.length} ${translations[currentLanguage].optionsAvailable}:
+        </div>
+        <div class="possible-numbers">${numbersHTML}</div>
+      `;
+    }
+
+    function insertNumber(num) {
+      if (selectedCell && (!selectedCell.classList.contains("fixed") || isEditMode)) {
+        // Guardar estado actual en el historial
+        saveToHistory();
+        
+        selectedCell.textContent = num;
+        selectedCell.focus();
+        updateSuggestions();
+        
+        // Verificar si el puzzle está completo
+        setTimeout(checkIfComplete, 100);
+      }
+    }
+
+    function checkIfComplete() {
+      const cells = document.querySelectorAll('.cell');
+      let isEmpty = false;
+      
+      cells.forEach(cell => {
+        if (cell.textContent.trim() === '') {
+          isEmpty = true;
+        }
+      });
+      
+      if (!isEmpty) {
+        checkPuzzle();
+      }
+    }
+
+    // === GENERADOR DE SOLUCIÓN ===
+    function generateSolution(board) {
+      function isValid(board, row, col, num) {
+        for (let i = 0; i < size; i++) {
+          if (board[row][i] === num || board[i][col] === num) return false;
+        }
+        const startRow = Math.floor(row / 3) * 3;
+        const startCol = Math.floor(col / 3) * 3;
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            if (board[startRow + r][startCol + c] === num) return false;
+          }
+        }
+        return true;
+      }
+
+      function solve(board) {
+        for (let row = 0; row < size; row++) {
+          for (let col = 0; col < size; col++) {
+            if (board[row][col] === 0) {
+              let nums = [1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5);
+              for (let num of nums) {
+                if (isValid(board, row, col, num)) {
+                  board[row][col] = num;
+                  if (solve(board)) return true;
+                  board[row][col] = 0;
+                }
+              }
+              return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      solve(board);
+      return board;
+    }
+
+    function generatePuzzle(removals) {
+      puzzle = solution.map(row => [...row]);
+      let count = removals;
+      while (count > 0) {
+        let row = Math.floor(Math.random() * size);
+        let col = Math.floor(Math.random() * size);
+        if (puzzle[row][col] !== 0) {
+          puzzle[row][col] = 0;
+          count--;
+        }
+      }
+    }
+
+    function renderPuzzle() {
+      const cells = document.querySelectorAll(".cell");
+      cells.forEach(cell => {
+        const r = parseInt(cell.dataset.row);
+        const c = parseInt(cell.dataset.col);
+        cell.classList.remove("fixed", "correct", "incorrect", "selected");
+        if (puzzle[r][c] !== 0) {
+          cell.textContent = puzzle[r][c];
+          cell.classList.add("fixed");
+          cell.contentEditable = false;
+        } else {
+          cell.textContent = "";
+          cell.contentEditable = true;
+        }
+      });
+      
+      selectedCell = null;
+      updateSuggestions();
+      
+      // Reiniciar historial
+      historyStack = [getBoardState()];
+      historyPointer = 0;
+      updateHistoryButtons();
+    }
+
+    // === FUNCIONES DE JUEGO ===
+    function newPuzzle() {
+      isEditMode = false;
+      document.getElementById("toggleEditMode").textContent = translations[currentLanguage].editMode;
+      document.getElementById("revealOneBtn").style.display = "inline-block";
+      document.getElementById("solveBtn").style.display = "inline-block";
+      
+      let board = Array.from({ length: size }, () => Array(size).fill(0));
+      solution = generateSolution(board);
+      const removals = parseInt(document.getElementById("difficulty").value);
+      generatePuzzle(removals);
+      renderPuzzle();
+      startTimer();
+
+      // Fondo según dificultad
+      document.body.className = "";
+      if (removals === 35) document.body.classList.add("easy");
+      if (removals === 45) document.body.classList.add("medium");
+      if (removals === 55) document.body.classList.add("hard");
+      if (removals === 60) document.body.classList.add("expert");
+    }
+
+    function checkPuzzle() {
+      const cells = document.querySelectorAll(".cell");
+      let allCorrect = true;
+      let hasErrors = false;
+
+      cells.forEach(cell => {
+        const row = parseInt(cell.dataset.row);
+        const col = parseInt(cell.dataset.col);
+
+        if (cell.classList.contains("fixed") && !isEditMode) return;
+
+        const value = cell.textContent.trim();
+        
+        // En modo edición, verificamos contra las reglas del sudoku
+        if (isEditMode) {
+          if (value !== "") {
+            const num = parseInt(value);
+            if (isValidMove(row, col, num)) {
+              cell.classList.remove("incorrect");
+              cell.classList.add("correct");
+            } else {
+              cell.classList.remove("correct");
+              cell.classList.add("incorrect");
+              allCorrect = false;
+              hasErrors = true;
+            }
+          } else {
+            cell.classList.remove("correct", "incorrect");
+            allCorrect = false;
+          }
+        } 
+        // En modo juego normal, verificamos contra la solución
+        else {
+          if (value !== "" && solution[row][col] === parseInt(value)) {
+            cell.classList.remove("incorrect");
+            cell.classList.add("correct");
+          } else if (value !== "" && solution[row][col] !== parseInt(value)) {
+            cell.classList.remove("correct");
+            cell.classList.add("incorrect");
+            allCorrect = false;
+            hasErrors = true;
+          } else {
+            cell.classList.remove("correct", "incorrect");
+            allCorrect = false;
+          }
+        }
+      });
+
+      if (allCorrect && !hasErrors) {
+        clearInterval(timerInterval);
+        const timeText = document.getElementById("timer").textContent;
+        setTimeout(() => {
+          alert(`${translations[currentLanguage].completeMessage} ${timeText}`);
+        }, 100);
+      } else if (hasErrors && isEditMode) {
+        alert(translations[currentLanguage].customErrors);
+      } else if (allCorrect && isEditMode) {
+        alert(translations[currentLanguage].customValid);
+      }
+    }
+
+    function solvePuzzle() {
+      if (solution.length === 0) {
+        alert(translations[currentLanguage].noPuzzle);
+        return;
+      }
+      
+      const cells = document.querySelectorAll(".cell");
+      cells.forEach(cell => {
+        const r = parseInt(cell.dataset.row);
+        const c = parseInt(cell.dataset.col);
+        if (!cell.classList.contains("fixed") || isEditMode) {
+          cell.textContent = solution[r][c];
+          cell.classList.add("correct");
+        }
+      });
+      clearInterval(timerInterval);
+      updateSuggestions();
+    }
+
+    function revealOne() {
+      if (solution.length === 0) {
+        alert(translations[currentLanguage].noPuzzle);
+        return;
+      }
+      
+      let emptyCells = Array.from(document.querySelectorAll(".cell"))
+        .filter(cell => cell.textContent === "" && (!cell.classList.contains("fixed") || isEditMode));
+      if (emptyCells.length === 0) return;
+      let randomCell = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+      let r = parseInt(randomCell.dataset.row);
+      let c = parseInt(randomCell.dataset.col);
+      randomCell.textContent = solution[r][c];
+      randomCell.classList.add("correct");
+      if (!isEditMode) {
+        randomCell.contentEditable = false;
+      }
+      updateSuggestions();
+    }
+
+    function clearBoard() {
+      const cells = document.querySelectorAll(".cell");
+      cells.forEach(cell => {
+        cell.textContent = "";
+        cell.classList.remove("fixed", "correct", "incorrect", "selected");
+        cell.contentEditable = true;
+      });
+      clearInterval(timerInterval);
+      seconds = 0;
+      updateTimer();
+      selectedCell = null;
+      updateSuggestions();
+      
+      // Limpiar también los arrays de puzzle y solución
+      puzzle = Array.from({ length: size }, () => Array(size).fill(0));
+      solution = Array.from({ length: size }, () => Array(size).fill(0));
+      
+      // Activar automáticamente el modo edición
+      isEditMode = true;
+      document.getElementById("toggleEditMode").textContent = translations[currentLanguage].editModeActive;
+      document.getElementById("revealOneBtn").style.display = "none";
+      document.getElementById("solveBtn").style.display = "none";
+      document.body.className = "edit";
+      
+      // Reiniciar historial
+      historyStack = [getBoardState()];
+      historyPointer = 0;
+      updateHistoryButtons();
+    }
+
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      const btn = document.getElementById("toggleEditMode");
+      
+      if (isEditMode) {
+        btn.textContent = translations[currentLanguage].editModeActive;
+        document.getElementById("revealOneBtn").style.display = "none";
+        document.getElementById("solveBtn").style.display = "none";
+        
+        // Cambiar el fondo a azul pastel
+        document.body.className = "edit";
+      } else {
+        btn.textContent = translations[currentLanguage].editMode;
+        document.getElementById("revealOneBtn").style.display = "inline-block";
+        document.getElementById("solveBtn").style.display = "inline-block";
+        
+        // Restaurar el color de fondo según la dificultad
+        const removals = parseInt(document.getElementById("difficulty").value);
+        document.body.className = "";
+        if (removals === 35) document.body.classList.add("easy");
+        if (removals === 45) document.body.classList.add("medium");
+        if (removals === 55) document.body.classList.add("hard");
+        if (removals === 60) document.body.classList.add("expert");
+      }
+    }
+
+    // === FUNCIONES DE HISTORIAL (DESHACER/REHACER) ===
+    function getBoardState() {
+      const cells = document.querySelectorAll('.cell');
+      const state = [];
+      
+      cells.forEach(cell => {
+        const r = parseInt(cell.dataset.row);
+        const c = parseInt(cell.dataset.col);
+        if (!state[r]) state[r] = [];
+        state[r][c] = cell.textContent;
+      });
+      
+      return state;
+    }
+
+    function setBoardState(state) {
+      const cells = document.querySelectorAll('.cell');
+      
+      cells.forEach(cell => {
+        const r = parseInt(cell.dataset.row);
+        const c = parseInt(cell.dataset.col);
+        cell.textContent = state[r][c] || '';
+      });
+    }
+
+    function saveToHistory() {
+      // Eliminar estados futuros si estamos en medio del historial
+      if (historyPointer < historyStack.length - 1) {
+        historyStack = historyStack.slice(0, historyPointer + 1);
+      }
+      
+      // Agregar nuevo estado al historial
+      historyStack.push(getBoardState());
+      historyPointer = historyStack.length - 1;
+      
+      updateHistoryButtons();
+    }
+
+    function updateHistoryButtons() {
+      document.getElementById('undoBtn').disabled = historyPointer <= 0;
+      document.getElementById('redoBtn').disabled = historyPointer >= historyStack.length - 1;
+    }
+
+    function undo() {
+      if (historyPointer > 0) {
+        historyPointer--;
+        setBoardState(historyStack[historyPointer]);
+        updateHistoryButtons();
+        updateSuggestions();
+      }
+    }
+
+    function redo() {
+      if (historyPointer < historyStack.length - 1) {
+        historyPointer++;
+        setBoardState(historyStack[historyPointer]);
+        updateHistoryButtons();
+        updateSuggestions();
+      }
+    }
+
+    // === INICIALIZAR ===
+    createBoard();
+    newPuzzle();
+  </script>
+</body>
+</html>
